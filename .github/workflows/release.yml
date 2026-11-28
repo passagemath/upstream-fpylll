@@ -15,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Set up Python
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v7
 
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
         
       - name: Build
         run: |
@@ -26,7 +26,7 @@ jobs:
           pip install setuptools
           python setup.py sdist
           
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           path: "dist/*.tar.gz"
           name: dist
@@ -65,17 +65,17 @@ jobs:
       # Use 'build', not 'pip wheel'
       CIBW_BUILD_FRONTEND: build
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository:   passagemath/passagemath
           ref:          main
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: dist
           path: dist
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         # As of 2024-02-03, the macOS M1 runners do not have preinstalled python or pipx.
         # Installing pipx follows the approach of https://github.com/pypa/cibuildwheel/pull/1743
         id: python
@@ -146,12 +146,12 @@ jobs:
       #
       CIBW_PLATFORM: windows
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository:   passagemath/passagemath
           ref:          main
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: dist
           path: dist
@@ -174,7 +174,7 @@ jobs:
 
       - name: Retrieve configure tarball cache
         id: cache-configure
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             build/pkgs/configure
@@ -199,7 +199,7 @@ jobs:
 
       - name: Save configure tarball cache
         if: steps.cache-configure.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             build/pkgs/configure
@@ -208,7 +208,7 @@ jobs:
 
       - name: Retrieve SAGE_LOCAL cache
         id:   cache-sage-local
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             config.status
@@ -276,7 +276,7 @@ jobs:
 
       - name: Save SAGE_LOCAL cache
         if:   (success() || failure()) && steps.unpack.outcome == 'success'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             config.status
@@ -284,7 +284,7 @@ jobs:
             !sage-local/lib64
           key: ${{ steps.cache-sage-local.outputs.cache-primary-key }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.os }}-${{ matrix.arch }}-wheels
           path: ./wheelhouse/*.whl
@@ -294,11 +294,11 @@ jobs:
     if: startsWith(github.ref, 'refs/tags')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: dist
           path: dist
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: "*-wheels"
           path: dist
