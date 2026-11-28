@@ -97,7 +97,7 @@ jobs:
           mkdir -p unpacked
           for pkg in fpylll; do
               (cd unpacked && tar xfz - ) < dist/$pkg*.tar.gz
-              "${{ steps.python.outputs.python-path }}" -m pipx run cibuildwheel==2.21.3 unpacked/$pkg*
+              "${{ steps.python.outputs.python-path }}" -m pipx run cibuildwheel==4.3.5 unpacked/$pkg*
           done
 
   build_wheels_windows:
@@ -270,7 +270,7 @@ jobs:
 
       - name: fpylll wheels
         id:   fpylll
-        uses: pypa/cibuildwheel@v2.23.0
+        uses: pypa/cibuildwheel@v4.3.5
         with:
           package-dir: unpacked/fpylll
 
