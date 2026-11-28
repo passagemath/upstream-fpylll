@@ -107,14 +107,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os:      [windows-2022]
-        arch:    [auto]
-        build:   ["win_*64"]
+        include:
+        - os:      windows-2022
+          msystem: ucrt64
+          env:     ucrt-x86_64
+          arch:    auto
+          build:   "win_*64"
+        - os:      windows-11-arm
+          msystem: clangarm64
+          env:     clang-aarch64
+          arch:    auto
+          build:   "win_*64"
     env:
       # SPKGs to install as system packages
       SPKGS: _bootstrap _prereq
       # Non-Python packages to install as spkgs
       TARGETS_PRE: gmp mpfr mpc fplll-ensure
+      CIBW_BUILD: "*${{ matrix.build }}*"
       # Disable building PyPy wheels on all platforms
       CIBW_SKIP: "pp*"
       #
@@ -127,16 +136,12 @@ jobs:
       # Environment during wheel build
       # PYTHONUTF8=1 is for delvewheel
       CIBW_ENVIRONMENT: >-
-        PATH="D:\\a\\sage\\sage\\sage-local\\bin;D:\\a\\sage\\sage\\build\\bin;$PATH"
-        INCLUDE="D:\\a\\sage\\sage\\sage-local\\include;%INCLUDE%"
-        LIB="D:\\a\\sage\\sage\\sage-local\\bin;D:\\a\\sage\\sage\\sage-local\\lib;%LIB%"
+        PATH="${GITHUB_WORKSPACE}\\sage-local\\bin;${GITHUB_WORKSPACE}\\build\\bin;$PATH"
+        INCLUDE="${GITHUB_WORKSPACE}\\sage-local\\include;%INCLUDE%"
+        LIB="${GITHUB_WORKSPACE}\\sage-local\\bin;${GITHUB_WORKSPACE}\\sage-local\\lib;%LIB%"
         PKG_CONFIG_PATH=$(pwd)/prefix/lib/pkgconfig:$PKG_CONFIG_PATH
         ACLOCAL_PATH=/usr/share/aclocal
-        LINBOX_CONFIGURE=--without-ntl
-        GIAC_CONFIGURE=--disable-ntl
-        SAGE_MACAULAY2_BUILD_OPTIONS=-DWITH_PYTHON=off
-        PIP_CONSTRAINT=D:\\a\\sage\\sage\\constraints.txt
-        PIP_FIND_LINKS=D:\\a\\sage\\sage\\wheelhouse' 'D:\\a\\sage\\sage\\dist
+        PIP_FIND_LINKS=${GITHUB_WORKSPACE}\\wheelhouse' '${GITHUB_WORKSPACE}\\dist
         SAGE_NUM_THREADS=6
         PYTHONUTF8=1
       # Use 'build', not 'pip wheel'
@@ -160,16 +165,16 @@ jobs:
         name: Setup msys2
         with:
           install: >-
-            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-${{ matrix.env }}-gcc
             autotools
             python
             python-pip
             python-setuptools
             patch
-            mingw-w64-ucrt-x86_64-cmake
-            mingw-w64-ucrt-x86_64-ninja
-            mingw-w64-ucrt-x86_64-gtest
-          msystem: ucrt64
+            mingw-w64-${{ matrix.env }}-cmake
+            mingw-w64-${{ matrix.env }}-ninja
+            mingw-w64-${{ matrix.env }}-gtest
+          msystem: ${{ matrix.msystem }}
           path-type: inherit
 
       - name: Retrieve configure tarball cache
@@ -214,13 +219,13 @@ jobs:
             config.status
             sage-local
           key: >-
-            ${{ runner.os }}-cibuildwheel-${{ matrix.arch }}-build=${{
+            ${{ matrix.os }}-cibuildwheel-${{ matrix.arch }}-build=${{
               hashFiles('build',
                         'configure.ac',
                         'm4')
             }}
           restore-keys: |
-            ${{ runner.os }}-cibuildwheel-${{ matrix.arch }}
+            ${{ matrix.os }}-cibuildwheel-${{ matrix.arch }}
 
       - name: Unpack and prepare
         id: unpack
